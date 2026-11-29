@@ -661,7 +661,7 @@ function renderAdminPage() {
     categoryStatus.textContent = "Загрузка категорий...";
     categoryStatus.classList.remove("error");
     try {
-      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/categories/", {
+      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/categories", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error(`Ошибка сервера: ${response.status}`);
@@ -932,7 +932,7 @@ function renderAdminPage() {
     categoryStatus.textContent = "";
     categoryStatus.classList.remove("error");
     try {
-      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/categories/", {
+      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/categories", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
