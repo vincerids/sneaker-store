@@ -376,6 +376,7 @@ cartOverlay.addEventListener("click", closeCart);
 
 // Текущий пользователь: заполняется при загрузке по токену из localStorage и при входе
 let currentUser = null;
+let currentUserLoaded = false;
 
 // Кнопка в хедере: "Войти" для гостя, "Профиль" для вошедшего
 function updateAuthButton() {
@@ -535,6 +536,11 @@ contactForm.addEventListener("submit", async (e) => {
     return;
   }
 
+  const submitButton = contactForm.querySelector('button[type="submit"]');
+  const submitButtonText = submitButton.textContent;
+  submitButton.disabled = true;
+  submitButton.textContent = "Отправка...";
+
   try {
     // no-cors: ответ Apps Script не читается, но "простой" запрос уходит без preflight
     await fetch(SHEET_URL, {
@@ -550,8 +556,11 @@ contactForm.addEventListener("submit", async (e) => {
     formStatus.textContent = "Спасибо! Заявка отправлена.";
   } catch {
     formStatus.textContent = "Не удалось отправить. Попробуйте позже.";
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = submitButtonText;
+    newCaptcha();
   }
-  newCaptcha();
 });
 
 document.getElementById("contacts-toggle").addEventListener("click", () => {
@@ -1099,6 +1108,12 @@ function route() {
     showView("product");
     renderProductPage(id);
   } else if (page === "admin") {
+    if (!currentUserLoaded) return;
+    if (!currentUser || currentUser.role !== "admin") {
+      showView("catalog");
+      location.hash = "#/";
+      return;
+    }
     showView("admin");
     renderBreadcrumbs();
     renderAdminPage();
@@ -1140,6 +1155,8 @@ async function loadCurrentUser() {
 window.addEventListener("hashchange", route);
 updateAuthButton();
 renderCart();
-route();
-loadCurrentUser();
+loadCurrentUser().then(() => {
+  currentUserLoaded = true;
+  route();
+});
 loadPublicCategories();
