@@ -59,5 +59,5 @@ sneaker-store/
 - Настройка CORS для разрешения запросов только с домена GitHub Pages.
 
 ## 📫 Контакты
-- GitHub: vincerids
-- Telegram: @vincerid
+- GitHub: [vincerids](https://github.com/vincerids)
+- Telegram: [@vincerid](https://t.me/vincerid)
