@@ -160,6 +160,8 @@ db.serialize(() => {
     });
 
     // Если пользователей нет, создаем администратора
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@shop.ru';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
     db.get('SELECT COUNT(*) as count FROM users', (err, row) => {
       if (err) {
         console.error('❌ Ошибка проверки количества пользователей:', err.message);
@@ -167,14 +169,14 @@ db.serialize(() => {
       }
       if (row.count !== 0) return;
 
-      bcrypt.hash('admin123', 10)
+      bcrypt.hash(adminPassword, 10)
         .then((passwordHash) => {
           db.run(
             'INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)',
-            ['admin@shop.ru', passwordHash, 'admin'],
+            [adminEmail, passwordHash, 'admin'],
             (err) => {
               if (err) console.error('❌ Ошибка создания администратора:', err.message);
-              else console.log('✅ Администратор admin@shop.ru создан.');
+              else console.log(`✅ Администратор ${adminEmail} создан.`);
             }
           );
         })
