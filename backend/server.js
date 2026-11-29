@@ -58,7 +58,7 @@ function authenticate(req, res, next) {
 // Доступ только для роли admin (вызывать после authenticate)
 function requireAdmin(req, res, next) {
   if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Доступ только для администратора.' });
+    return res.status(404).json({ error: 'Маршрут не найден.' });
   }
   next();
 }
