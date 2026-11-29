@@ -82,6 +82,51 @@ db.serialize(() => {
       return;
     }
     console.log('✅ Таблица categories готова.');
+
+        db.get('SELECT COUNT(*) AS count FROM products', (err, row) => {
+      if (err) {
+        console.error('❌ Ошибка проверки количества товаров:', err.message);
+        return;
+      }
+      if (row.count > 0) {
+        console.log('✅ База уже содержит товары. Начальные товары не загружаются.');
+        return;
+      }
+
+      db.exec(`
+        BEGIN IMMEDIATE;
+        INSERT OR IGNORE INTO categories (code, name)
+        SELECT code, name
+        FROM (
+          SELECT 'nike' AS code, 'Nike' AS name
+          UNION ALL SELECT 'adidas', 'Adidas'
+          UNION ALL SELECT 'puma', 'Puma'
+          UNION ALL SELECT 'nb', 'New Balance'
+        )
+        WHERE NOT EXISTS (SELECT 1 FROM products);
+        INSERT INTO products (name, price, category, image)
+        SELECT name, price, category, image
+        FROM (
+          SELECT 'Nike Air Max' AS name, 12000 AS price, 'nike' AS category, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400' AS image
+          UNION ALL SELECT 'Adidas Ultraboost', 15000, 'adidas', 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400'
+          UNION ALL SELECT 'Puma RS-X', 9000, 'puma', 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400'
+          UNION ALL SELECT 'New Balance 574', 11000, 'nb', 'https://images.unsplash.com/photo-1539185441755-769473a23570?w=400'
+          UNION ALL SELECT 'Nike Dunk Low', 14000, 'nike', 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400'
+          UNION ALL SELECT 'Adidas Yeezy', 20000, 'adidas', 'https://images.unsplash.com/photo-1582588678413-dbf45f4823e9?w=400'
+        )
+        WHERE NOT EXISTS (SELECT 1 FROM products);
+        COMMIT;
+      `, (seedErr) => {
+        if (seedErr) {
+          console.error('❌ Ошибка загрузки начальных товаров:', seedErr.message);
+          db.run('ROLLBACK', (rollbackErr) => {
+            if (rollbackErr) console.error('❌ Ошибка отмены загрузки товаров:', rollbackErr.message);
+          });
+          return;
+        }
+        console.log('✅ Начальные товары загружены.');
+      });
+    });
   });
 
   // Создаем таблицу пользователей
