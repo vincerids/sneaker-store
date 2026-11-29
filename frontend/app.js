@@ -69,7 +69,7 @@ function renderCategoryFilters(categories) {
 
 async function loadPublicCategories() {
   try {
-    const response = await fetch("http://localhost:3000/api/categories/");
+    const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/categories");
     if (!response.ok) throw new Error(`Ошибка загрузки категорий: ${response.status}`);
     const categories = await response.json();
     if (!Array.isArray(categories)) throw new Error("Сервер вернул неверный формат категорий.");
@@ -88,7 +88,7 @@ async function getProducts() {
   if (!productsPromise) {
     productsPromise = (async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/products");
+        const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/products");
         if (!response.ok) throw new Error(`Ошибка загрузки товаров: ${response.status}`);
         const products = await response.json();
         if (!Array.isArray(products)) throw new Error("Сервер вернул неверный формат товаров.");
@@ -96,7 +96,7 @@ async function getProducts() {
         return products;
       } catch (apiError) {
         try {
-          const response = await fetch("products.json");
+          const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/products");
           if (!response.ok) throw new Error(`Не удалось загрузить каталог: ${response.status}`);
           const products = await response.json();
           if (!Array.isArray(products)) throw new Error("Файл каталога имеет неверный формат.");
@@ -413,7 +413,7 @@ async function renderProfilePage() {
   }
 
   try {
-    const response = await fetch("http://localhost:3000/api/user/me", {
+    const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/user/me", {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (response.status === 401) {
@@ -661,7 +661,7 @@ function renderAdminPage() {
     categoryStatus.textContent = "Загрузка категорий...";
     categoryStatus.classList.remove("error");
     try {
-      const response = await fetch("http://localhost:3000/api/admin/categories/", {
+      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/categories/", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error(`Ошибка сервера: ${response.status}`);
@@ -702,7 +702,7 @@ function renderAdminPage() {
           deleteButton.disabled = true;
           try {
             const deleteResponse = await fetch(
-              `http://localhost:3000/api/admin/categories/${encodeURIComponent(category.code)}`,
+              `https://sneaker-store-3dxw.onrender.com/api/admin/categories/${encodeURIComponent(category.code)}`,
               {
                 method: "DELETE",
                 headers: { Authorization: `Bearer ${currentToken}` },
@@ -750,7 +750,7 @@ function renderAdminPage() {
     productsStatus.classList.remove("error");
     productsList.replaceChildren();
     try {
-      const response = await fetch("http://localhost:3000/api/admin/products", {
+      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/products", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error(`Ошибка сервера: ${response.status}`);
@@ -827,7 +827,7 @@ function renderAdminPage() {
           editStatus.classList.remove("error");
           try {
             const updateResponse = await fetch(
-              `http://localhost:3000/api/admin/products/${encodeURIComponent(product.id)}`,
+              `https://sneaker-store-3dxw.onrender.com/api/admin/products/${encodeURIComponent(product.id)}`,
               {
                 method: "PATCH",
                 headers: {
@@ -873,7 +873,7 @@ function renderAdminPage() {
           productsStatus.classList.remove("error");
           try {
             const deleteResponse = await fetch(
-              `http://localhost:3000/api/admin/products/${encodeURIComponent(product.id)}`,
+              `https://sneaker-store-3dxw.onrender.com/api/admin/products/${encodeURIComponent(product.id)}`,
               {
                 method: "DELETE",
                 headers: { Authorization: `Bearer ${currentToken}` },
@@ -932,7 +932,7 @@ function renderAdminPage() {
     categoryStatus.textContent = "";
     categoryStatus.classList.remove("error");
     try {
-      const response = await fetch("http://localhost:3000/api/admin/categories/", {
+      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/categories/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -974,7 +974,7 @@ function renderAdminPage() {
     console.log("Токен авторизации для добавления товара присутствует:", Boolean(token));
 
     try {
-      const response = await fetch("http://localhost:3000/api/admin/products", {
+      const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/admin/products", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1038,7 +1038,7 @@ function renderLoginPage(mode = "login") {
     e.preventDefault();
 
     try {
-      const response = await fetch(`http://localhost:3000/api/${isLogin ? "login" : "register"}`, {
+      const response = await fetch(`https://sneaker-store-3dxw.onrender.com/api/${isLogin ? "login" : "register"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
@@ -1120,7 +1120,7 @@ async function loadCurrentUser() {
   if (!token) return;
 
   try {
-    const response = await fetch("http://localhost:3000/api/user/me", {
+    const response = await fetch("https://sneaker-store-3dxw.onrender.com/api/user/me", {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!response.ok) {
